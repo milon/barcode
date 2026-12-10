@@ -11,6 +11,11 @@ Barcode generation for Laravel and plain PHP. This package wraps the TCPDF barco
 
 Full docs: [oss.milon.im/barcode](https://oss.milon.im/barcode/)
 
+Ports of this package for other languages:
+
+- [barcode-go](https://github.com/milon/barcode-go): Go port (DNS1D / DNS2D style API)
+- [barcode-rs](https://github.com/milon/barcode-rs): Rust port (DNS1D / DNS2D style API)
+
 Examples below are real outputs from this library. Regenerate them with:
 
 ```shell
