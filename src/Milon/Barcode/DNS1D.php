@@ -93,8 +93,6 @@ class DNS1D {
     public function getBarcodeSVG($code, $type, $w = 2, $h = 30, $color = 'black', $showCode = true, $inline = false) {
         $this->ensureStorePath();
         $this->setBarcode($code, $type);
-        // replace table for special characters
-        $repstr = array("\0" => '', '&' => '&amp;', '<' => '&lt;', '>' => '&gt;');
         $pad = $this->getPadding();
         $eanLayout = $this->usesEanUpcLayout();
         $labelMargin = ($showCode && $eanLayout) ? max(10, $w * 6) : 0;
@@ -126,7 +124,7 @@ class DNS1D {
             if ($eanLayout) {
                 $svg .= $this->buildEanUpcHriSvg($color, $w, $h, $pad, $labelMargin, $contentWidth);
             } else {
-            $svg .= "\t" .'<text x="'. (($contentWidth / 2) + $pad)  .'" text-anchor="middle"  y="'.  ($bh + 12 + $pad) .'" id="code" fill="' . $color . '" font-size ="12px" >'. $code .'</text>'. "\n";
+            $svg .= "\t" .'<text x="'. (($contentWidth / 2) + $pad)  .'" text-anchor="middle"  y="'.  ($bh + 12 + $pad) .'" id="code" fill="' . $color . '" font-size ="12px" >'. $this->escapeMarkup($code) .'</text>'. "\n";
             }
 
         $svg .= "\t" . '</g>' . "\n";
@@ -172,7 +170,7 @@ class DNS1D {
             if ($eanLayout) {
                 $html .= $this->buildEanUpcHriHtml($color, $w, $h, $pad, $labelMargin, $contentWidth, $fontSize);
             } else {
-                $html .= '<div style="position:absolute;bottom:' . $pad . 'px;left:' . $pad . 'px; text-align:center;color:' . $color . '; width:' . $contentWidth . 'px;  font-size: ' . $fontSize . 'px;">' . $code . '</div>';
+                $html .= '<div style="position:absolute;bottom:' . $pad . 'px;left:' . $pad . 'px; text-align:center;color:' . $color . '; width:' . $contentWidth . 'px;  font-size: ' . $fontSize . 'px;">' . $this->escapeMarkup($code) . '</div>';
             }
 
         $html .= '</div>' . "\n";
@@ -374,13 +372,13 @@ class DNS1D {
         $svg = '';
 
         if (isset($hri['left']) && $hri['left'] !== '') {
-            $svg .= "\t" . '<text x="' . ($barsLeft - 4) . '" y="' . $textY . '" text-anchor="end" fill="' . $color . '" font-size="12px">' . $hri['left'] . '</text>' . "\n";
+            $svg .= "\t" . '<text x="' . ($barsLeft - 4) . '" y="' . $textY . '" text-anchor="end" fill="' . $color . '" font-size="12px">' . $this->escapeMarkup($hri['left']) . '</text>' . "\n";
         }
         if (isset($hri['right']) && $hri['right'] !== '') {
-            $svg .= "\t" . '<text x="' . ($barsLeft + $contentWidth + 4) . '" y="' . $textY . '" text-anchor="start" fill="' . $color . '" font-size="12px">' . $hri['right'] . '</text>' . "\n";
+            $svg .= "\t" . '<text x="' . ($barsLeft + $contentWidth + 4) . '" y="' . $textY . '" text-anchor="start" fill="' . $color . '" font-size="12px">' . $this->escapeMarkup($hri['right']) . '</text>' . "\n";
         }
         if (isset($hri['middle']) && $hri['middle'] !== '') {
-            $svg .= "\t" . '<text x="' . ($barsLeft + ($contentWidth / 2)) . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $hri['middle'] . '</text>' . "\n";
+            $svg .= "\t" . '<text x="' . ($barsLeft + ($contentWidth / 2)) . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $this->escapeMarkup($hri['middle']) . '</text>' . "\n";
             return $svg;
         }
 
@@ -399,11 +397,11 @@ class DNS1D {
 
         if (isset($hri['middle_left']) && $hri['middle_left'] !== '') {
             $cx = $barsLeft + (($leftStart + ($leftMods / 2)) * $w);
-            $svg .= "\t" . '<text x="' . $cx . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $hri['middle_left'] . '</text>' . "\n";
+            $svg .= "\t" . '<text x="' . $cx . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $this->escapeMarkup($hri['middle_left']) . '</text>' . "\n";
         }
         if (isset($hri['middle_right']) && $hri['middle_right'] !== '') {
             $cx = $barsLeft + (($rightStart + ($rightMods / 2)) * $w);
-            $svg .= "\t" . '<text x="' . $cx . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $hri['middle_right'] . '</text>' . "\n";
+            $svg .= "\t" . '<text x="' . $cx . '" y="' . $textY . '" text-anchor="middle" fill="' . $color . '" font-size="12px">' . $this->escapeMarkup($hri['middle_right']) . '</text>' . "\n";
         }
 
         return $svg;
@@ -433,13 +431,13 @@ class DNS1D {
         $html = '';
 
         if (isset($hri['left']) && $hri['left'] !== '') {
-            $html .= '<div style="' . $style . 'left:0;width:' . max(0, $labelMargin - 4) . 'px;text-align:right;">' . $hri['left'] . '</div>' . "\n";
+            $html .= '<div style="' . $style . 'left:0;width:' . max(0, $labelMargin - 4) . 'px;text-align:right;">' . $this->escapeMarkup($hri['left']) . '</div>' . "\n";
         }
         if (isset($hri['right']) && $hri['right'] !== '') {
-            $html .= '<div style="' . $style . 'left:' . ($barsLeft + $contentWidth + 4) . 'px;text-align:left;">' . $hri['right'] . '</div>' . "\n";
+            $html .= '<div style="' . $style . 'left:' . ($barsLeft + $contentWidth + 4) . 'px;text-align:left;">' . $this->escapeMarkup($hri['right']) . '</div>' . "\n";
         }
         if (isset($hri['middle']) && $hri['middle'] !== '') {
-            $html .= '<div style="' . $style . 'left:' . $barsLeft . 'px;width:' . $contentWidth . 'px;text-align:center;">' . $hri['middle'] . '</div>' . "\n";
+            $html .= '<div style="' . $style . 'left:' . $barsLeft . 'px;width:' . $contentWidth . 'px;text-align:center;">' . $this->escapeMarkup($hri['middle']) . '</div>' . "\n";
 
             return $html;
         }
@@ -458,13 +456,29 @@ class DNS1D {
         }
 
         if (isset($hri['middle_left']) && $hri['middle_left'] !== '') {
-            $html .= '<div style="' . $style . 'left:' . ($barsLeft + ($leftStart * $w)) . 'px;width:' . ($leftMods * $w) . 'px;text-align:center;">' . $hri['middle_left'] . '</div>' . "\n";
+            $html .= '<div style="' . $style . 'left:' . ($barsLeft + ($leftStart * $w)) . 'px;width:' . ($leftMods * $w) . 'px;text-align:center;">' . $this->escapeMarkup($hri['middle_left']) . '</div>' . "\n";
         }
         if (isset($hri['middle_right']) && $hri['middle_right'] !== '') {
-            $html .= '<div style="' . $style . 'left:' . ($barsLeft + ($rightStart * $w)) . 'px;width:' . ($rightMods * $w) . 'px;text-align:center;">' . $hri['middle_right'] . '</div>' . "\n";
+            $html .= '<div style="' . $style . 'left:' . ($barsLeft + ($rightStart * $w)) . 'px;width:' . ($rightMods * $w) . 'px;text-align:center;">' . $this->escapeMarkup($hri['middle_right']) . '</div>' . "\n";
         }
 
         return $html;
+    }
+
+    /**
+     * Escape barcode payload text for SVG/HTML markup output.
+     *
+     * @param mixed $text
+     * @return string
+     */
+    protected function escapeMarkup($text)
+    {
+        return strtr((string) $text, array(
+            "\0" => '',
+            '&' => '&amp;',
+            '<' => '&lt;',
+            '>' => '&gt;',
+        ));
     }
 
     /**

@@ -142,4 +142,30 @@ class DNS1DTest extends TestCase
 
         return $symbols;
     }
+
+    public function testSvgTextEscapesMarkup(): void
+    {
+        $svg = $this->dns1d->getBarcodeSVG('<b>&', 'C128', 2, 30, 'black', true, true);
+
+        $this->assertStringContainsString('&lt;b&gt;&amp;</text>', $svg);
+        $this->assertStringNotContainsString('<b>', $svg);
+        $this->assertStringNotContainsString('<script', $svg);
+    }
+
+    public function testSvgTextEscapesScriptPayload(): void
+    {
+        $payload = "<script>document.title='XSS-FIRED'</script>";
+        $svg = $this->dns1d->getBarcodeSVG($payload, 'C128', 2, 30, 'black', true, true);
+
+        $this->assertStringContainsString('&lt;script&gt;document.title=\'XSS-FIRED\'&lt;/script&gt;</text>', $svg);
+        $this->assertStringNotContainsString('<script>', $svg);
+    }
+
+    public function testHtmlLabelEscapesMarkup(): void
+    {
+        $html = $this->dns1d->getBarcodeHTML('<b>&', 'C128', 2, 30, 'black', 12);
+
+        $this->assertStringContainsString('&lt;b&gt;&amp;</div>', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+    }
 }
