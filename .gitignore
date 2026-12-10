@@ -3,6 +3,7 @@ composer.phar
 composer.lock
 .DS_Store
 .idea
+barcode-ports.code-workspace
 .phpunit.result.cache
 # Papyrus docs site
 docs/*-site/
