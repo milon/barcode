@@ -3,6 +3,7 @@
 namespace Milon\Barcode\Tests;
 
 use Milon\Barcode\DNS1D;
+use Milon\Barcode\InvalidBarcodeException;
 use PHPUnit\Framework\TestCase;
 
 class DNS1DTest extends TestCase
@@ -167,5 +168,38 @@ class DNS1DTest extends TestCase
 
         $this->assertStringContainsString('&lt;b&gt;&amp;</div>', $html);
         $this->assertStringNotContainsString('<b>', $html);
+    }
+
+    /**
+     * @dataProvider pharmacodeTwoTrackInvalidCodes
+     */
+    public function testPharmacodeTwoTrackRejectsCodesBelowOne(string $code): void
+    {
+        // Without the check the encoder loops forever; stop the test instead of hanging.
+        set_time_limit(10);
+
+        try {
+            $this->expectException(InvalidBarcodeException::class);
+            $this->dns1d->getBarcodeSVG($code, 'PHARMA2T', 1, 10, 'black', false);
+        } finally {
+            set_time_limit(0);
+        }
+    }
+
+    public static function pharmacodeTwoTrackInvalidCodes(): array
+    {
+        return [
+            'empty string' => [''],
+            'zero' => ['0'],
+            'negative number' => ['-5'],
+            'non-numeric string' => ['abc'],
+        ];
+    }
+
+    public function testPharmacodeTwoTrackEncodesSmallestCodes(): void
+    {
+        foreach (['1', '2', '3', '4'] as $code) {
+            $this->assertStringContainsString('<rect', $this->dns1d->getBarcodeSVG($code, 'PHARMA2T', 1, 10, 'black', false));
+        }
     }
 }
