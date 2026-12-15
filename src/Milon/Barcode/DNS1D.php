@@ -2597,6 +2597,10 @@ class DNS1D {
     protected function barcode_pharmacode2t($code) {
         $seq = '';
         $code = intval($code);
+        if ($code < 1) {
+            // the loop below never terminates for values below 1
+            return false;
+        }
         do {
             switch ($code % 3) {
                 case 0: {
