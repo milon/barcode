@@ -599,7 +599,7 @@ class QRcode {
     public function __construct($code, $eclevel = 'L') {
         $barcode_array = array();
         if ((is_null($code)) OR ($code == '\0') OR ($code == '')) {
-            return false;
+            return;
         }
         // set error correction level
         $this->level = array_search($eclevel, array('L', 'M', 'Q', 'H'));
@@ -607,15 +607,15 @@ class QRcode {
             $this->level = QR_ECLEVEL_L;
         }
         if (($this->hint != QR_MODE_8B) AND ($this->hint != QR_MODE_KJ)) {
-            return false;
+            return;
         }
         if (($this->version < 0) OR ($this->version > QRSPEC_VERSION_MAX)) {
-            return false;
+            return;
         }
         $this->items = array();
         $this->encodeString($code);
         if (is_null($this->data)) {
-            return false;
+            return;
         }
         $qrTab = $this->binarize($this->data);
         $size = count($qrTab);

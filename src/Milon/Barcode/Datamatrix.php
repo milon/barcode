@@ -238,7 +238,7 @@ class Datamatrix {
 	public function __construct($code) {
 		$barcode_array = array();
 		if ((is_null($code)) OR ($code == '\0') OR ($code == '')) {
-			return false;
+			return;
 		}
 		// get data codewords
 		$cw = $this->getHighLevelEncoding($code);
@@ -246,7 +246,7 @@ class Datamatrix {
 		$nd = count($cw);
 		// check size
 		if ($nd > 1558) {
-			return false;
+			return;
 		}
 		// get minimum required matrix size.
 		foreach ($this->symbattr as $params) {
@@ -256,7 +256,7 @@ class Datamatrix {
 		}
 		if ($params[11] < $nd) {
 			// too much data
-			return false;
+			return;
 		} elseif ($params[11] > $nd) {
 			// add padding
 			if ((($params[11] - $nd) > 1) AND ($cw[($nd - 1)] != 254)) {
