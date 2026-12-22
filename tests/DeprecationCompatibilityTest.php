@@ -4,6 +4,9 @@ namespace Milon\Barcode\Tests;
 
 use Milon\Barcode\DNS1D;
 use Milon\Barcode\DNS2D;
+use Milon\Barcode\Datamatrix;
+use Milon\Barcode\PDF417;
+use Milon\Barcode\QRcode;
 use PHPUnit\Framework\TestCase;
 
 class DeprecationCompatibilityTest extends TestCase
@@ -44,6 +47,25 @@ class DeprecationCompatibilityTest extends TestCase
         $this->assertFileExists($this->toAbsoluteTempPath($jpgPath));
         unlink($this->toAbsoluteTempPath($jpgPath));
         $this->assertSame(array(), $jpgPathDeprecations);
+    }
+
+    /**
+     * PHP emits constructor deprecations when each encoder class is first loaded.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test2dEncoderConstructorsDoNotTriggerDeprecations(): void
+    {
+        foreach (array(QRcode::class, Datamatrix::class, PDF417::class) as $encoder) {
+            list($barcode, $deprecations) = $this->captureDeprecations(function () use ($encoder) {
+                return (new $encoder('Test'))->getBarcodeArray();
+            });
+
+            $this->assertSame(array(), $deprecations, $encoder);
+            $this->assertNotEmpty($barcode['bcode'], $encoder);
+            $this->assertSame(array(), (new $encoder(''))->getBarcodeArray(), $encoder);
+        }
     }
 
     public function testDns2dBarcodeGenerationDoesNotTriggerDeprecations(): void
