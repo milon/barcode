@@ -535,7 +535,7 @@ class PDF417 {
 	public function __construct($code, $ecl=-1, $aspectratio=2, $macro=array()) {
 		$barcode_array = array();
 		if ((is_null($code)) OR ($code == '\0') OR ($code == '')) {
-			return false;
+			return;
 		}
 		// get the input sequence array
 		$sequence = $this->getInputSequences($code);
@@ -552,7 +552,7 @@ class PDF417 {
 		$numcw = count($codewords);
 		if ($numcw > 925) {
 			// reached maximum data codeword capacity
-			return false;
+			return;
 		}
 		// build macro control block codewords
 		if (!empty($macro)) {
