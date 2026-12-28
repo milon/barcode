@@ -168,4 +168,40 @@ class DNS1DTest extends TestCase
         $this->assertStringContainsString('&lt;b&gt;&amp;</div>', $html);
         $this->assertStringNotContainsString('<b>', $html);
     }
+
+    public function testExtendedCode39KeepsLowercase(): void
+    {
+        $this->assertSame($this->barWidths('C39', 'A+B+C$K'), $this->barWidths('C39E', 'Abc' . chr(11)));
+        $this->assertSame($this->barWidths('C39', 'ABC'), $this->barWidths('C39', 'Abc'));
+    }
+
+    public function testCode93KeepsLowercase(): void
+    {
+        $a = array(2, 1, 1, 1, 1, 3);
+        $k = array(1, 3, 2, 1, 1, 1);
+        $plus = array(1, 2, 2, 2, 1, 1);
+        $dollar = array(1, 2, 1, 2, 2, 1);
+
+        $this->assertSame($a, array_slice($this->barWidths('C93', 'A'), 6, 6));
+        $this->assertSame(array_merge($plus, $a), array_slice($this->barWidths('C93', 'a'), 6, 12));
+        $this->assertSame(array_merge($dollar, $k), array_slice($this->barWidths('C93', chr(11)), 6, 12));
+    }
+
+    /**
+     * @return int[]
+     */
+    private function barWidths(string $type, string $code): array
+    {
+        $method = new \ReflectionMethod(DNS1D::class, 'setBarcode');
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
+        $method->invoke($this->dns1d, $code, $type);
+        $method = new \ReflectionMethod(DNS1D::class, 'getBarcodeArray');
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
+
+        return array_map('intval', array_column($method->invoke($this->dns1d)['bcode'], 'w'));
+    }
 }
